@@ -15,12 +15,25 @@ namespace Scribo.Service
 
         public async Task<LectureRecordDto> CreateLectureRecordAsync(LectureRecordForCreationDto recordDto)
         {
-            var rawTranscript = await _transcriptionService.TranscribeAudioAsync(recordDto.AudioFile);
-         
-            var formattedNotes = await _summarizationService.SummarizeLectureAsync(
-                rawTranscript,
-                recordDto.CourseName,
-                recordDto.Subject);
+            await Task.Delay(5000);
+            //var rawTranscript = await _transcriptionService.TranscribeAudioAsync(recordDto.AudioFile);
+
+            //var formattedNotes = await _summarizationService.SummarizeLectureAsync(
+            //    rawTranscript,
+            //    recordDto.CourseName,
+            //    recordDto.Subject);
+            var fileSizeKb = Math.Round(recordDto.AudioFile.Length / 1024.0, 2);
+
+            var formattedNotes = $"""
+        ## Test Özeti (Mock Veri)
+        Ses dosyası backend'e sorunsuz ulaştı ve OpenAI çağrısı atlanarak bu sahte not üretildi.
+
+        - **Ders:** {recordDto.CourseName}
+        - **Süre:** **{recordDto.DurationSeconds} saniye**
+        - **Dosya Adı:** `{recordDto.AudioFile.FileName}`
+        - **Dosya Boyutu:** **{fileSizeKb} KB**
+        - **Kayıt Zamanı (UTC):** {DateTime.UtcNow:dd.MM.yyyy HH:mm}
+        """;
 
             var entity = _mapper.Map<LectureRecord>(recordDto);
             entity.FormattedNotes = formattedNotes;

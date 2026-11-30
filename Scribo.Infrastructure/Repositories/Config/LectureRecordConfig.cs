@@ -18,12 +18,28 @@ namespace Scribo.Infrastructure.Repositories.Config
                 .IsRequired()
                 .HasMaxLength(200);
 
-            builder.Property(x => x.FormattedNotes)
-                .IsRequired();
-
+            builder.Property(x => x.FormattedNotes);
+                
             builder.Property(x => x.UserId)
                 .HasMaxLength(50)
                 .IsRequired(false);
+
+            builder.Property(x => x.AudioPath)
+                .HasMaxLength(500)
+                .IsRequired(false);
+
+            builder.Property(x => x.RawTranscript)
+                .IsRequired(false);
+
+            builder.Property(x => x.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20)
+                .IsRequired();
+
+            builder.Property(x=>x.ErrorMessage)
+                .HasMaxLength(1000)
+                .IsRequired(false);
+
         }
     }
 }

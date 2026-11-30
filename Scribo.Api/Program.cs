@@ -1,4 +1,5 @@
 using Scribo.Api.Extensions;
+using System.Text.Json.Serialization;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,12 +10,22 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.Limits.MaxRequestBodySize = 200L * 1024 * 1024;
+});
+
 builder.Services.ConfigureSqlContext(builder.Configuration);
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
 builder.Services.AddAutoMapper(typeof(Scribo.Service.Utils.MappingProfile).Assembly);
 builder.Services.ConfigureOpenAiServices(builder.Configuration);
 builder.Services.ConfigureCors();
+builder.Services.ConfigureControllers();
+builder.Services.ConfigureFileStorage();
+builder.Services.ConfigureUploadLimits();
+
+
 
 var app = builder.Build();
 
@@ -25,7 +36,10 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
-app.UseHttpsRedirection();
+if (!app.Environment.IsDevelopment())
+{
+    app.UseHttpsRedirection();
+}
 
 app.UseAuthorization();
 

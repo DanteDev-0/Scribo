@@ -15,6 +15,9 @@ namespace Scribo.Infrastructure.Repositories
             !trackChanges ? _context.Set<T>().Where(expression).AsNoTracking() : _context.Set<T>().Where(expression);
 
         public void Create(T entity) => _context.Set<T>().Add(entity);
+
+        public void Update(T entity) => _context.Set<T>().Update(entity);
+        
     }
 
 }

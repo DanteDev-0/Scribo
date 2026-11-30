@@ -7,8 +7,11 @@ namespace Scribo.Core.Dtos
         public int Id { get; init; }
         public string CourseName { get; init; } = string.Empty;
         public string Subject { get; init; } = string.Empty;
-        public DateTime CreatedAt { get; init; } = DateTime.UtcNow;
-        public string FormattedNotes { get; init; } = string.Empty;
+        public string? FormattedNotes { get; init; } = null;
+        public int DurationSeconds { get; init; }
+        public DateTime CreatedAt { get; init; }
+        public DateTime? CompletedAt { get; init; }
+        public string? ErrorMessage { get; set; }
 
     }
 }

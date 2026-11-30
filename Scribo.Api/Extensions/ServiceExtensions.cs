@@ -1,9 +1,11 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Http.Features;
+using Microsoft.EntityFrameworkCore;
 using OpenAI;
 using Scribo.Core.Interfaces;
 using Scribo.Infrastructure.Repositories;
 using Scribo.Service;
 using System.ClientModel;
+using System.Text.Json.Serialization;
 
 namespace Scribo.Api.Extensions
 {
@@ -72,6 +74,24 @@ namespace Scribo.Api.Extensions
                 });
 
                 return services;
+        }
+
+        public static void ConfigureControllers(this IServiceCollection services)
+        {
+            services.AddControllers()
+                .AddJsonOptions(options =>
+                   options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        }
+
+        public static void ConfigureFileStorage(this IServiceCollection services) =>
+            services.AddSingleton<IFileStorageService, LocalFileStorageService>();
+
+        public static void ConfigureUploadLimits(this IServiceCollection services)
+        {
+            services.Configure<FormOptions>(options =>
+            {
+                options.MultipartBodyLengthLimit = 200L * 1024 * 1024; 
+            });
         }
     }
 }
