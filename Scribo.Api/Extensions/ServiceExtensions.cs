@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Http.Features;
 using Microsoft.EntityFrameworkCore;
 using OpenAI;
+using Scribo.Api.BackGroundWorkers;
 using Scribo.Core.Interfaces;
 using Scribo.Infrastructure.Repositories;
 using Scribo.Service;
@@ -21,6 +22,13 @@ namespace Scribo.Api.Extensions
 
         public static void ConfigureServiceManager(this IServiceCollection services) =>
             services.AddScoped<IServiceManager, ServiceManager>();
+
+        public static void ConfigureQueueService(this IServiceCollection services) =>
+            services.AddSingleton<ILectureQueue, LectureQueue>();
+
+        public static void ConfigureBackGroundWorker(this IServiceCollection services)=>
+            services.AddHostedService<LectureProcessingWorker>();
+
 
         //public static IServiceCollection ConfigureOpenAiServices(
         //    this IServiceCollection services,

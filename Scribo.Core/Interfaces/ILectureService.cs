@@ -1,4 +1,5 @@
 ﻿using Scribo.Core.Dtos;
+using System.Threading;
 
 
 
@@ -8,7 +9,7 @@ namespace Scribo.Core.Interfaces
     {
         Task<LectureRecordDto> GetSingleLectureRecordAsync(int id,bool trackChanges);
         Task<IEnumerable<LectureRecordDto>> GetAllLectureRecordsByCourseNameAsync(string courseName,DateTime? date,bool trackChanges);
-        Task<LectureRecordDto> CreateLectureRecordAsync(LectureRecordForCreationDto recordDto);
+        Task<LectureRecordDto> CreateLectureRecordAsync(LectureRecordForCreationDto recordDto, CancellationToken cancellationToken = default);
 
     }
 }

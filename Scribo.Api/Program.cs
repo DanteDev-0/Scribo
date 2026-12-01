@@ -24,6 +24,8 @@ builder.Services.ConfigureCors();
 builder.Services.ConfigureControllers();
 builder.Services.ConfigureFileStorage();
 builder.Services.ConfigureUploadLimits();
+builder.Services.ConfigureQueueService();
+builder.Services.ConfigureBackGroundWorker();
 
 
 

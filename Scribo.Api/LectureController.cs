@@ -22,14 +22,26 @@ namespace Scribo.Api
             return Ok(records);
         }
 
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetSingleLectureRecord(int id)
+        {
+            var record = await _serviceManager.LectureService
+                .GetSingleLectureRecordAsync(id, false);
+
+            if (record is null)
+                return NotFound();
+
+            return Ok(record);
+        }
+
         [HttpPost]
-        public async Task<IActionResult> CreateLectureRecord([FromForm] LectureRecordForCreationDto recordDto)
+        public async Task<IActionResult> CreateLectureRecord([FromForm] LectureRecordForCreationDto recordDto, CancellationToken cancellationToken)
         {
             if (recordDto is null || recordDto.AudioFile is null || recordDto.AudioFile.Length == 0)
                 return BadRequest("Geçerli bir ses dosyası yüklemelisiniz.");
 
-            var createdRecord = await _serviceManager.LectureService.CreateLectureRecordAsync(recordDto);
-            return StatusCode(201, createdRecord);
+            var createdRecord = await _serviceManager.LectureService.CreateLectureRecordAsync(recordDto, cancellationToken);
+            return AcceptedAtAction(nameof(GetSingleLectureRecord), new { id = createdRecord.Id }, createdRecord);
         }
     }
 }
