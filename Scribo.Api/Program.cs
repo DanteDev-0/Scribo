@@ -15,6 +15,7 @@ builder.WebHost.ConfigureKestrel(options =>
     options.Limits.MaxRequestBodySize = 200L * 1024 * 1024;
 });
 
+
 builder.Services.ConfigureSqlContext(builder.Configuration);
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
@@ -24,8 +25,10 @@ builder.Services.ConfigureCors();
 builder.Services.ConfigureControllers();
 builder.Services.ConfigureFileStorage();
 builder.Services.ConfigureUploadLimits();
+builder.Services.ConfigureLecturProcessingService();
 builder.Services.ConfigureQueueService();
 builder.Services.ConfigureBackGroundWorker();
+
 
 
 

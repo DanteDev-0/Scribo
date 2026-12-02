@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Http;
-using OpenAI;
+﻿using OpenAI;
 using OpenAI.Audio;
 using Scribo.Core.Interfaces;
 
@@ -9,17 +8,19 @@ namespace Scribo.Service
     {
         private readonly AudioClient _audioClient = openAIClient.GetAudioClient("whisper-1");
 
-        public async Task<string> TranscribeAudioAsync(IFormFile audioFile)
+        public async Task<string> TranscribeAudioAsync(string audioFilePath, string? prompt = null, CancellationToken cancellationToken = default)
         {
             var options = new AudioTranscriptionOptions
             {
-                Language = "tr"
+                Language = "tr",
+                Prompt = prompt,
+                
             };
 
 
-            using var stream = audioFile.OpenReadStream();
+            using var stream = File.OpenRead(audioFilePath);
 
-            var result = await _audioClient.TranscribeAudioAsync(stream, audioFile.FileName, options);
+            var result = await _audioClient.TranscribeAudioAsync(stream, Path.GetFileName(audioFilePath), options,cancellationToken);
             return result.Value.Text;
         }
     }

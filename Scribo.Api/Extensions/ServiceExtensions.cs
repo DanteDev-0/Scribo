@@ -26,49 +26,30 @@ namespace Scribo.Api.Extensions
         public static void ConfigureQueueService(this IServiceCollection services) =>
             services.AddSingleton<ILectureQueue, LectureQueue>();
 
-        public static void ConfigureBackGroundWorker(this IServiceCollection services)=>
+        public static void ConfigureBackGroundWorker(this IServiceCollection services) =>
             services.AddHostedService<LectureProcessingWorker>();
 
+        public static void ConfigureLecturProcessingService(this IServiceCollection services) =>
+            services.AddScoped<ILectureProcessingService ,LectureProcessingService>();
 
-        //public static IServiceCollection ConfigureOpenAiServices(
-        //    this IServiceCollection services,
-        //    IConfiguration configuration)
-        //{
-        //    var openAiKey = configuration["OpenAI:ApiKey"]
-        //        ?? throw new InvalidOperationException("OpenAI:ApiKey yapılandırılmamış.");
-
-        //    services.AddSingleton(_ => new OpenAIClient(
-        //        new ApiKeyCredential(openAiKey),
-        //        new OpenAIClientOptions
-        //        {
-        //            NetworkTimeout = TimeSpan.FromMinutes(5)
-        //        }));
-
-        //    services.AddScoped<IAudioTranscriptionService, WhisperTranscriptionService>();
-        //    services.AddScoped<ITextSummarizationService, GptSummarizationService>();
-
-        //    return services;
-        //}
         public static IServiceCollection ConfigureOpenAiServices(this IServiceCollection services,IConfiguration configuration)
         {
             var openAiKey = configuration["OpenAI:ApiKey"];
+            var effectiveKey = string.IsNullOrWhiteSpace(openAiKey) ? "test-key" : openAiKey;
 
-            if (!string.IsNullOrWhiteSpace(openAiKey))
-            {
-                services.AddSingleton(_ => new OpenAIClient(
-                    new ApiKeyCredential(openAiKey),
-                    new OpenAIClientOptions
-                    {
-                        NetworkTimeout = TimeSpan.FromMinutes(5)
-                    }));
-            }
-            else { services.AddSingleton(_ => new OpenAIClient(new ApiKeyCredential("test-key"))); }
+            services.AddSingleton(_ => new OpenAIClient(
+                new ApiKeyCredential(effectiveKey),
+                new OpenAIClientOptions
+                {
+                    NetworkTimeout = TimeSpan.FromMinutes(5)
+                }));
 
-                services.AddScoped<IAudioTranscriptionService, WhisperTranscriptionService>();
+            services.AddScoped<IAudioTranscriptionService, WhisperTranscriptionService>();
             services.AddScoped<ITextSummarizationService, GptSummarizationService>();
 
             return services;
         }
+        
         public static IServiceCollection ConfigureCors(this IServiceCollection services)
         {
                 services.AddCors(options =>

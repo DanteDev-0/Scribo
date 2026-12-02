@@ -4,6 +4,6 @@ namespace Scribo.Core.Interfaces
 {
     public interface IAudioTranscriptionService
     {
-        Task<string> TranscribeAudioAsync(IFormFile audioFile);
+        Task<string> TranscribeAudioAsync(string audioFilePath, string? prompt = null, CancellationToken cancellationToken = default);
     }
 }

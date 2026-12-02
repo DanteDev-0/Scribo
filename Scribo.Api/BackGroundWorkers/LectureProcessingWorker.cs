@@ -1,4 +1,5 @@
 ﻿using Scribo.Core.Interfaces;
+using Scribo.Service;
 
 
 namespace Scribo.Api.BackGroundWorkers
@@ -15,32 +16,12 @@ namespace Scribo.Api.BackGroundWorkers
                 while (!stoppingToken.IsCancellationRequested)
                 {
                     var nextQueueMember = await _queue.DequeueAsync(stoppingToken);
+
                     using var scope = _scopeFactory.CreateScope();
-                    var repositoryManager = scope.ServiceProvider.GetRequiredService<IRepositoryManager>();
-                    var queuedMember = await repositoryManager.LectureRecord.GetSingleLectureRecordAsync(nextQueueMember, true);
+                    var lectureProcessor = scope.ServiceProvider.GetRequiredService<ILectureProcessingService>();
 
-                    if (queuedMember is null)
-                        continue;
+                    await lectureProcessor.ProcessLectureAsync(nextQueueMember,stoppingToken);
 
-                    queuedMember.Status = Core.Models.LectureStatus.Processing;
-                    await repositoryManager.SaveAsync();
-
-                    try
-                    {
-                        await Task.Delay(TimeSpan.FromSeconds(20), stoppingToken);
-                        queuedMember.FormattedNotes = "test";
-                        queuedMember.CompletedAt = DateTime.UtcNow;
-                        queuedMember.Status = Core.Models.LectureStatus.Completed;
-                        await repositoryManager.SaveAsync();
-
-                    }
-                    catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
-                    {
-                        queuedMember.Status = Core.Models.LectureStatus.Failed;
-                        queuedMember.ErrorMessage = exception.Message;
-                        await repositoryManager.SaveAsync();
-                    }
-                        
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
