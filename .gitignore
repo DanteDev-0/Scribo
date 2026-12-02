@@ -363,3 +363,8 @@ MigrationBackup/
 FodyWeavers.xsd
 
 echo "Uploads/" >> .gitignore
+
+Uploads/
+*.wav
+*.mp3
+*.m4a

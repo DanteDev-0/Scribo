@@ -28,6 +28,7 @@ builder.Services.ConfigureUploadLimits();
 builder.Services.ConfigureLecturProcessingService();
 builder.Services.ConfigureQueueService();
 builder.Services.ConfigureBackGroundWorker();
+builder.Services.ConfigureAudioProcessorService();
 
 
 

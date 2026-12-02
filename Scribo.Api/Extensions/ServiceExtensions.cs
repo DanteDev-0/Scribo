@@ -32,6 +32,9 @@ namespace Scribo.Api.Extensions
         public static void ConfigureLecturProcessingService(this IServiceCollection services) =>
             services.AddScoped<ILectureProcessingService ,LectureProcessingService>();
 
+        public static void ConfigureAudioProcessorService(this IServiceCollection services) =>
+            services.AddSingleton<IAudioProcessorService, AudioProcessorService>();
+
         public static IServiceCollection ConfigureOpenAiServices(this IServiceCollection services,IConfiguration configuration)
         {
             var openAiKey = configuration["OpenAI:ApiKey"];
