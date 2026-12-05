@@ -1,5 +1,4 @@
 ﻿using Scribo.Core.Interfaces;
-using Scribo.Service;
 
 
 namespace Scribo.Api.BackGroundWorkers

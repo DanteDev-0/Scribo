@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Localization;
+using Microsoft.Extensions.Logging;
 using Scribo.Core.Interfaces;
 using Scribo.Core.Models;
 using System.Text;
@@ -8,13 +9,14 @@ namespace Scribo.Service
 {
     public class LectureProcessingService(IRepositoryManager repositoryManager, 
         IAudioTranscriptionService audioTranscriptionService, ITextSummarizationService textSummarizationService,
-        IFileStorageService fileStorageService,IAudioProcessorService audioProcessorService) : ILectureProcessingService
+        IFileStorageService fileStorageService,IAudioProcessorService audioProcessorService,ILogger<LectureProcessingService> logger) : ILectureProcessingService
     {
         private readonly IRepositoryManager _repositoryManager = repositoryManager;
         private readonly IAudioTranscriptionService _audioTranscriptionService = audioTranscriptionService;
         private readonly ITextSummarizationService _textSummarization = textSummarizationService;
         private readonly IFileStorageService _fileStorageService = fileStorageService;
         private readonly IAudioProcessorService _audioProcessorService = audioProcessorService;
+        private readonly ILogger<LectureProcessingService> _logger = logger;
         public async Task ProcessLectureAsync(int Id, CancellationToken cancellationToken)
         {
             var record = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(Id, true);
@@ -79,6 +81,7 @@ namespace Scribo.Service
             {
                 record.Status = LectureStatus.Failed;
                 record.ErrorMessage = exception.Message;
+                _logger.LogError(exception, "Ders kaydi islenirken hata olustu. RecordId: {Id}", Id);
                 await _repositoryManager.SaveAsync();
             }
             

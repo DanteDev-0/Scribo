@@ -1,5 +1,6 @@
 using Scribo.Api.Extensions;
-using System.Text.Json.Serialization;
+using Scribo.Api.MiddleWares;
+
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,12 +11,11 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+
 builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize = 200L * 1024 * 1024;
 });
-
-
 builder.Services.ConfigureSqlContext(builder.Configuration);
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
@@ -29,7 +29,8 @@ builder.Services.ConfigureLecturProcessingService();
 builder.Services.ConfigureQueueService();
 builder.Services.ConfigureBackGroundWorker();
 builder.Services.ConfigureAudioProcessorService();
-
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 
 
@@ -46,6 +47,7 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseHttpsRedirection();
 }
+app.UseExceptionHandler();
 
 app.UseAuthorization();
 

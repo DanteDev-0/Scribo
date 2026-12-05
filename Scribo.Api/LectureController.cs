@@ -44,8 +44,7 @@ namespace Scribo.Api
             return AcceptedAtAction(nameof(GetSingleLectureRecord), new { id = createdRecord.Id }, createdRecord);
         }
 
-        [HttpPost("{id:int}")]
-
+        [HttpDelete("{id}/soft-delete")]
         public async Task<IActionResult> SoftDeleteById(int id)
         {
             await _serviceManager.LectureService.SoftDeleteByIdAsync(id);

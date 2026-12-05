@@ -59,7 +59,7 @@ namespace Scribo.Service
         }
         public async Task SoftDeleteByIdAsync(int id) 
         {
-            var softDeletedRecord = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, true) ?? throw new Exception("kayit bulunamadi");
+            var softDeletedRecord = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, true) ?? throw new KeyNotFoundException("kayit bulunamadi");
             softDeletedRecord.IsDeleted = true;
             
             await _repositoryManager.SaveAsync();

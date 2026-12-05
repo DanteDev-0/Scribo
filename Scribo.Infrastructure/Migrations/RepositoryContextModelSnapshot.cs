@@ -55,6 +55,9 @@ namespace Scribo.Infrastructure.Migrations
                     b.Property<string>("FormattedNotes")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
                     b.Property<string>("RawTranscript")
                         .HasColumnType("nvarchar(max)");
 
