@@ -10,6 +10,7 @@ namespace Scribo.Core.Interfaces
         Task<LectureRecordDto> GetSingleLectureRecordAsync(int id,bool trackChanges);
         Task<IEnumerable<LectureRecordDto>> GetAllLectureRecordsByCourseNameAsync(string courseName,DateTime? date,bool trackChanges);
         Task<LectureRecordDto> CreateLectureRecordAsync(LectureRecordForCreationDto recordDto, CancellationToken cancellationToken = default);
+        Task SoftDeleteByIdAsync(int id);
 
     }
 }

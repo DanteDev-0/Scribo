@@ -43,5 +43,13 @@ namespace Scribo.Api
             var createdRecord = await _serviceManager.LectureService.CreateLectureRecordAsync(recordDto, cancellationToken);
             return AcceptedAtAction(nameof(GetSingleLectureRecord), new { id = createdRecord.Id }, createdRecord);
         }
+
+        [HttpPost("{id:int}")]
+
+        public async Task<IActionResult> SoftDeleteById(int id)
+        {
+            await _serviceManager.LectureService.SoftDeleteByIdAsync(id);
+            return NoContent();
+        }
     }
 }

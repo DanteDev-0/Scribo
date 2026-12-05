@@ -46,18 +46,24 @@ namespace Scribo.Service
 
             }        
         }
-
         public async Task<IEnumerable<LectureRecordDto>> GetAllLectureRecordsByCourseNameAsync(string courseName, DateTime? date, bool trackChanges)
         {
             var records = await _repositoryManager.LectureRecord.GetLectureRecordsByCourseAsync(courseName, date, trackChanges);
             return _mapper.Map<IEnumerable<LectureRecordDto>>(records);
         }
-
         public async Task<LectureRecordDto> GetSingleLectureRecordAsync(int id, bool trackChanges)
         {
             var records = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, trackChanges) ?? throw new Exception("Kayit bulunamadi");
             return _mapper.Map<LectureRecordDto>(records);
 
+        }
+        public async Task SoftDeleteByIdAsync(int id) 
+        {
+            var softDeletedRecord = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, true) ?? throw new Exception("kayit bulunamadi");
+            softDeletedRecord.IsDeleted = true;
+            
+            await _repositoryManager.SaveAsync();
+            
         }
 
     }

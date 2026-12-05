@@ -14,5 +14,6 @@
         public string? RawTranscript { get; set; }
         public DateTime? CompletedAt { get; set; }
         public string? ErrorMessage { get; set; }
+        public bool IsDeleted { get; set; } = false;
     }
 }

@@ -13,6 +13,7 @@ namespace Scribo.Infrastructure.Repositories
             base.OnModelCreating(modelBuilder);
 
             modelBuilder.ApplyConfiguration(new LectureRecordConfig());
+            modelBuilder.Entity<LectureRecord>().HasQueryFilter(x => !x.IsDeleted);
         }
     }
 }
