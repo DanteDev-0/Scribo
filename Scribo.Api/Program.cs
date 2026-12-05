@@ -16,6 +16,7 @@ builder.WebHost.ConfigureKestrel(options =>
 {
     options.Limits.MaxRequestBodySize = 200L * 1024 * 1024;
 });
+
 builder.Services.ConfigureSqlContext(builder.Configuration);
 builder.Services.ConfigureRepositoryManager();
 builder.Services.ConfigureServiceManager();
@@ -34,20 +35,25 @@ builder.Services.AddProblemDetails();
 
 
 
+
+
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-
-if (!app.Environment.IsDevelopment())
+else
 {
+    app.UseHsts();
     app.UseHttpsRedirection();
 }
+
 app.UseExceptionHandler();
+
+app.UseCors("CorsPolicy"); // ConfigureCors içindeki policy adýyla ayný olmalý
+app.UseMiddleware<AppKeyMiddleware>();
 
 app.UseAuthorization();
 

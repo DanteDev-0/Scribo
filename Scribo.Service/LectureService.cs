@@ -46,7 +46,7 @@ namespace Scribo.Service
 
             }        
         }
-        public async Task<IEnumerable<LectureRecordDto>> GetAllLectureRecordsByCourseNameAsync(string courseName, DateTime? date, bool trackChanges)
+        public async Task<IEnumerable<LectureRecordDto>> GetAllLectureRecordsByCourseNameAsync(string? courseName, DateTime? date, bool trackChanges)
         {
             var records = await _repositoryManager.LectureRecord.GetLectureRecordsByCourseAsync(courseName, date, trackChanges);
             return _mapper.Map<IEnumerable<LectureRecordDto>>(records);
@@ -62,9 +62,33 @@ namespace Scribo.Service
             var softDeletedRecord = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, true) ?? throw new KeyNotFoundException("kayit bulunamadi");
             softDeletedRecord.IsDeleted = true;
             
+            if (!string.IsNullOrWhiteSpace(softDeletedRecord.AudioPath))
+            {
+                await _fileStorageService.RemoveFileAsync(softDeletedRecord.AudioPath);
+                softDeletedRecord.AudioPath = null;
+            }
+
             await _repositoryManager.SaveAsync();
             
         }
+        public async Task<IEnumerable<CourseSummaryDto>> GetCourseSummariesAsync()
+        {
+            return await _repositoryManager.LectureRecord.GetCourseSummariesAsync();
+        }
+        public async Task RetryLectureAsync(int id)
+        {
+            var retryRecord = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, true) ?? throw new KeyNotFoundException("kayit bulunamadi");
+            if (retryRecord.Status != LectureStatus.Failed)
+                return;
 
+            retryRecord.Status = LectureStatus.Queued;
+            retryRecord.Progress = 0;
+            retryRecord.ProgressMessage = "Sırada bekliyor...";
+            retryRecord.ErrorMessage = null;
+            
+            await _repositoryManager.SaveAsync();
+
+            await _lectureQueue.EnqueueAsync(retryRecord.Id);
+        }
     }
 }

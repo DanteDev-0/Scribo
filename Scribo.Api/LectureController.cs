@@ -11,11 +11,8 @@ namespace Scribo.Api
         private readonly IServiceManager _serviceManager = serviceManager;
 
         [HttpGet]
-        public async Task<IActionResult> GetLecturesByCourse([FromQuery] string courseName,[FromQuery] DateTime? date)
+        public async Task<IActionResult> GetLecturesByCourse([FromQuery] string? courseName = null, [FromQuery] DateTime? date = null)
         {
-            if (string.IsNullOrWhiteSpace(courseName))
-                return BadRequest("Ders adı zorunludur.");
-
             var records = await _serviceManager.LectureService
                 .GetAllLectureRecordsByCourseNameAsync(courseName, date, false);
 
@@ -49,6 +46,22 @@ namespace Scribo.Api
         {
             await _serviceManager.LectureService.SoftDeleteByIdAsync(id);
             return NoContent();
+        }
+
+        [HttpGet("courses")]
+        public async Task<IActionResult> GetCourses()
+        {
+            var courses = await _serviceManager.LectureService.GetCourseSummariesAsync();
+            return Ok(courses);
+        }
+
+        [HttpPost("{id:int}/retry")]
+
+        public async Task<IActionResult> RetryLectureAsync(int id) 
+        {
+            await _serviceManager.LectureService.RetryLectureAsync(id);
+            return Accepted();
+            
         }
     }
 }

@@ -12,10 +12,7 @@ namespace Scribo.Service
             if (!string.IsNullOrWhiteSpace(tempDirectoryPath) && Directory.Exists(tempDirectoryPath))
                 Directory.Delete(tempDirectoryPath, recursive: true);
         }
-
-        public async Task<PreparedAudioResult> PrepareAudioAsync(
-        string originalFilePath,
-        CancellationToken cancellationToken = default)
+        public async Task<PreparedAudioResult> PrepareAudioAsync(string originalFilePath,CancellationToken cancellationToken = default)
         {
             if (!File.Exists(originalFilePath))
                 throw new FileNotFoundException("Ses dosyası bulunamadı.", originalFilePath);

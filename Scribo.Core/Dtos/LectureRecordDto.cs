@@ -13,6 +13,8 @@ namespace Scribo.Core.Dtos
         public DateTime CreatedAt { get; init; }
         public DateTime? CompletedAt { get; init; }
         public string? ErrorMessage { get; set; }
+        public int Progress { get; set; } = 0;
+        public string? ProgressMessage { get; set; }
 
     }
 }

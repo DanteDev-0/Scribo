@@ -15,5 +15,7 @@
         public DateTime? CompletedAt { get; set; }
         public string? ErrorMessage { get; set; }
         public bool IsDeleted { get; set; } = false;
+        public int Progress { get; set; } = 0;
+        public string? ProgressMessage { get; set; }
     }
 }

@@ -58,6 +58,12 @@ namespace Scribo.Infrastructure.Migrations
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
+                    b.Property<int>("Progress")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ProgressMessage")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("RawTranscript")
                         .HasColumnType("nvarchar(max)");
 
