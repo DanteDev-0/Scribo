@@ -2,7 +2,13 @@ using Scribo.Api.Extensions;
 using Scribo.Api.MiddleWares;
 
 
-var builder = WebApplication.CreateBuilder(args);
+var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+{
+    Args = args,
+    ContentRootPath = AppContext.BaseDirectory
+});
+
+builder.Host.UseWindowsService();
 
 // Add services to the container.
 

@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Localization;
-using Microsoft.Extensions.Logging;
+﻿using Microsoft.Extensions.Logging;
 using Scribo.Core.Interfaces;
 using Scribo.Core.Models;
 using System.Text;
@@ -42,7 +41,7 @@ namespace Scribo.Service
                         preparedAudio = await _audioProcessorService.PrepareAudioAsync(filePath, cancellationToken);
                         var filePaths = preparedAudio.FilePaths.ToList();
                         var totalChunks = Math.Max(1, filePaths.Count);
-                        var currentPrompt = $"{record.CourseName} - {record.Subject}";
+                        string? currentPrompt = null;
 
                         for (int i = 0; i < filePaths.Count; i++)
                         {

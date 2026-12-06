@@ -1,15 +1,9 @@
 ﻿namespace Scribo.Api.MiddleWares
 {
-    public class AppKeyMiddleware
+    public class AppKeyMiddleware(RequestDelegate next, IConfiguration configuration)
     {
-        private readonly RequestDelegate _next;
-        private readonly string? _expectedAppKey;
-
-        public AppKeyMiddleware(RequestDelegate next, IConfiguration configuration)
-        {
-            _next = next;
-            _expectedAppKey = configuration["Security:AppKey"];
-        }
+        private readonly RequestDelegate _next = next;
+        private readonly string? _expectedAppKey = configuration["Security:AppKey"];
 
         public async Task InvokeAsync(HttpContext context)
         {

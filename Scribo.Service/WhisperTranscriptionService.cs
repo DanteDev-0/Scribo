@@ -13,15 +13,23 @@ namespace Scribo.Service
             var options = new AudioTranscriptionOptions
             {
                 Language = "tr",
-                Prompt = prompt,
+                Temperature = 0f
                 
             };
-
+            if (!string.IsNullOrWhiteSpace(prompt))
+            {
+                options.Prompt = prompt;
+            }
 
             using var stream = File.OpenRead(audioFilePath);
 
-            var result = await _audioClient.TranscribeAudioAsync(stream, Path.GetFileName(audioFilePath), options,cancellationToken);
-            return result.Value.Text;
+            var result = await _audioClient.TranscribeAudioAsync(
+                stream,
+                Path.GetFileName(audioFilePath),
+                options,
+                cancellationToken);
+
+            return result.Value.Text?.Trim() ?? string.Empty;
         }
     }
 }
