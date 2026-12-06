@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Scribo.Core.Dtos;
 using Scribo.Core.Interfaces;
 
@@ -32,6 +33,9 @@ namespace Scribo.Api
         }
 
         [HttpPost]
+        [EnableRateLimiting("upload")]
+        [RequestSizeLimit(104_857_600)] // 100 MB
+        [RequestFormLimits(MultipartBodyLengthLimit = 104_857_600)]
         public async Task<IActionResult> CreateLectureRecord([FromForm] LectureRecordForCreationDto recordDto, CancellationToken cancellationToken)
         {
             if (recordDto is null || recordDto.AudioFile is null || recordDto.AudioFile.Length == 0)
@@ -56,12 +60,22 @@ namespace Scribo.Api
         }
 
         [HttpPost("{id:int}/retry")]
-
+        [EnableRateLimiting("upload")]
         public async Task<IActionResult> RetryLectureAsync(int id) 
         {
             await _serviceManager.LectureService.RetryLectureAsync(id);
             return Accepted();
             
+        }
+
+        [HttpGet("check-duplicate")]
+        public async Task<IActionResult> CheckDuplicate([FromQuery] string courseName, [FromQuery] string subject)
+        {
+            if (string.IsNullOrWhiteSpace(courseName) || string.IsNullOrWhiteSpace(subject))
+                return BadRequest("Ders adı ve konu boş olamaz.");
+
+            var exists = await _serviceManager.LectureService.IsDuplicateSubjectAsync(courseName, subject);
+            return Ok(new { exists });
         }
     }
 }

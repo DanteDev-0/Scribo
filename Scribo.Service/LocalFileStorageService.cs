@@ -2,8 +2,6 @@
 using Microsoft.Extensions.Configuration;
 using Scribo.Core.Interfaces;
 using System.Collections.Frozen;
-using System.ComponentModel.DataAnnotations;
-using System.IO.Compression;
 
 namespace Scribo.Service
 {

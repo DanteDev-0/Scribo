@@ -38,6 +38,7 @@ builder.Services.ConfigureBackGroundWorker();
 builder.Services.ConfigureAudioProcessorService();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureRateLimiting();
 
 
 
@@ -50,15 +51,12 @@ if (app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
-else
-{
-    app.UseHsts();
-    app.UseHttpsRedirection();
-}
+
 
 app.UseExceptionHandler();
 
-app.UseCors("CorsPolicy"); // ConfigureCors içindeki policy adýyla ayný olmalý
+app.UseRateLimiter();
+app.UseCors("CorsPolicy");
 app.UseMiddleware<AppKeyMiddleware>();
 
 app.UseAuthorization();

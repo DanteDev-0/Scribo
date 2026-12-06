@@ -2,6 +2,7 @@
 using Scribo.Core.Dtos;
 using Scribo.Core.Interfaces;
 using Scribo.Core.Models;
+using Scribo.Service.Utils;
 
 
 namespace Scribo.Service
@@ -89,6 +90,20 @@ namespace Scribo.Service
             await _repositoryManager.SaveAsync();
 
             await _lectureQueue.EnqueueAsync(retryRecord.Id);
+        }
+        public async Task<bool> IsDuplicateSubjectAsync(string courseName, string subject)
+        {
+            var targetCourse = courseName.NormalizeForCompare();
+            var targetSubject = subject.NormalizeForCompare();
+
+            if (string.IsNullOrEmpty(targetCourse) || string.IsNullOrEmpty(targetSubject))
+                return false;
+
+            var existingPairs = await _repositoryManager.LectureRecord.GetActiveCourseSubjectsAsync();
+
+            return existingPairs.Any(x =>
+                x.CourseName.NormalizeForCompare() == targetCourse &&
+                x.Subject.NormalizeForCompare() == targetSubject);
         }
     }
 }

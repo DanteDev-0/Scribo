@@ -10,6 +10,7 @@ namespace Scribo.Core.Interfaces
         Task SoftDeleteByIdAsync(int id);
         Task<IEnumerable<CourseSummaryDto>> GetCourseSummariesAsync();
         Task RetryLectureAsync(int id);
+        Task<bool> IsDuplicateSubjectAsync(string courseName, string subject);
 
     }
 }

@@ -42,5 +42,13 @@ namespace Scribo.Infrastructure.Repositories
                 .OrderByDescending(c => c.Count)
                 .ToListAsync();
         }
+        public async Task<IEnumerable<CourseSubjectDto>> GetActiveCourseSubjectsAsync()
+        {
+            return await FindAllAsync(false)
+                .Select(x => new CourseSubjectDto(
+                    x.CourseName ?? string.Empty,
+                    x.Subject ?? string.Empty))
+                .ToListAsync();
+        }
     }
 }

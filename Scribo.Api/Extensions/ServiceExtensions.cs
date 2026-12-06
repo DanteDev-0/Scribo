@@ -7,6 +7,7 @@ using Scribo.Infrastructure.Repositories;
 using Scribo.Service;
 using System.ClientModel;
 using System.Text.Json.Serialization;
+using System.Threading.RateLimiting;
 
 namespace Scribo.Api.Extensions
 {
@@ -84,6 +85,47 @@ namespace Scribo.Api.Extensions
             {
                 options.MultipartBodyLengthLimit = 200L * 1024 * 1024; 
             });
+        }
+        public static IServiceCollection ConfigureRateLimiting(this IServiceCollection services)
+        {
+            services.AddRateLimiter(options =>
+            {
+                options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+                
+                options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                {
+                    var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 120,
+                        Window = TimeSpan.FromMinutes(1),
+                        QueueLimit = 0
+                    });
+                });
+
+                
+                options.AddPolicy("upload", context =>
+                {
+                    var ip = context.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                    return RateLimitPartition.GetFixedWindowLimiter(ip, _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = 10,
+                        Window = TimeSpan.FromMinutes(10),
+                        QueueLimit = 0
+                    });
+                });
+
+                options.OnRejected = async (context, token) =>
+                {
+                    context.HttpContext.Response.ContentType = "application/json";
+                    await context.HttpContext.Response.WriteAsync(
+                        """{"message":"Çok fazla istek gönderdiniz. Lütfen biraz bekleyin."}""",
+                        token);
+                };
+            });
+
+            return services;
         }
     }
 }

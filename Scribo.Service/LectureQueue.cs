@@ -12,6 +12,5 @@ namespace Scribo.Service
 
         public ValueTask<int> DequeueAsync(CancellationToken cancellationToken) =>
             _queue.Reader.ReadAsync(cancellationToken); // kuyrugu isleyen method   
-
     }
 }
