@@ -105,5 +105,16 @@ namespace Scribo.Service
                 x.CourseName.NormalizeForCompare() == targetCourse &&
                 x.Subject.NormalizeForCompare() == targetSubject);
         }
+        public async Task ResummarizeLectureAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var record = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(id, false);
+            if (record is null)
+                throw new KeyNotFoundException("Kayıt bulunamadı.");
+
+            if (string.IsNullOrWhiteSpace(record.RawTranscript))
+                throw new InvalidOperationException("Ham transkript bulunamadığı için yeniden özetlenemez.");
+
+            await _lectureQueue.EnqueueAsync(id, cancellationToken);
+        }
     }
 }

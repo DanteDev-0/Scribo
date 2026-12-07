@@ -11,6 +11,6 @@ namespace Scribo.Core.Interfaces
         Task<IEnumerable<CourseSummaryDto>> GetCourseSummariesAsync();
         Task RetryLectureAsync(int id);
         Task<bool> IsDuplicateSubjectAsync(string courseName, string subject);
-
+        Task ResummarizeLectureAsync(int id, CancellationToken cancellationToken = default);
     }
 }

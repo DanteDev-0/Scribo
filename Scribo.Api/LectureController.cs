@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.RateLimiting;
 using Scribo.Core.Dtos;
 using Scribo.Core.Interfaces;
+using Scribo.Infrastructure.Repositories;
 
 namespace Scribo.Api
 {
@@ -76,6 +77,13 @@ namespace Scribo.Api
 
             var exists = await _serviceManager.LectureService.IsDuplicateSubjectAsync(courseName, subject);
             return Ok(new { exists });
+        }
+
+        [HttpPost("{id:int}/resummarize")]
+        public async Task<IActionResult> ResummarizeAsync(int id, CancellationToken cancellationToken)
+        {
+            await _serviceManager.LectureService.ResummarizeLectureAsync(id, cancellationToken);
+            return Accepted(new { id, message = "Yeniden özetleme kuyruğuna alındı." });
         }
     }
 }
