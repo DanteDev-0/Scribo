@@ -3,12 +3,15 @@ using Scribo.Core.Interfaces;
 using Scribo.Core.Models;
 using System.Text;
 
-
 namespace Scribo.Service
 {
-    public class LectureProcessingService(IRepositoryManager repositoryManager,
-        IAudioTranscriptionService audioTranscriptionService, ITextSummarizationService textSummarizationService,
-        IFileStorageService fileStorageService, IAudioProcessorService audioProcessorService, ILogger<LectureProcessingService> logger) : ILectureProcessingService
+    public class LectureProcessingService(
+        IRepositoryManager repositoryManager,
+        IAudioTranscriptionService audioTranscriptionService,
+        ITextSummarizationService textSummarizationService,
+        IFileStorageService fileStorageService,
+        IAudioProcessorService audioProcessorService,
+        ILogger<LectureProcessingService> logger) : ILectureProcessingService
     {
         private readonly IRepositoryManager _repositoryManager = repositoryManager;
         private readonly IAudioTranscriptionService _audioTranscriptionService = audioTranscriptionService;
@@ -16,6 +19,7 @@ namespace Scribo.Service
         private readonly IFileStorageService _fileStorageService = fileStorageService;
         private readonly IAudioProcessorService _audioProcessorService = audioProcessorService;
         private readonly ILogger<LectureProcessingService> _logger = logger;
+
         public async Task ProcessLectureAsync(int Id, CancellationToken cancellationToken)
         {
             var record = await _repositoryManager.LectureRecord.GetSingleLectureRecordAsync(Id, true);
@@ -34,14 +38,14 @@ namespace Scribo.Service
                 {
                     var filePath = record.AudioPath ?? throw new Exception("Dosya yolu bulunamadi.");
                     PreparedAudioResult? preparedAudio = null;
-                    StringBuilder stringBuilder = new StringBuilder();
+                    var stringBuilder = new StringBuilder();
 
                     try
                     {
                         preparedAudio = await _audioProcessorService.PrepareAudioAsync(filePath, cancellationToken);
                         var filePaths = preparedAudio.FilePaths.ToList();
                         var totalChunks = Math.Max(1, filePaths.Count);
-                        string? currentPrompt = null;
+                        var whisperPrompt = $"Üniversite dersi: {record.CourseName}. Konu: {record.Subject}.";
 
                         for (int i = 0; i < filePaths.Count; i++)
                         {
@@ -51,13 +55,10 @@ namespace Scribo.Service
                             await _repositoryManager.SaveAsync();
 
                             var whisper = await _audioTranscriptionService.TranscribeAudioAsync(
-                                filePaths[i], currentPrompt, cancellationToken);
+                                filePaths[i], whisperPrompt, cancellationToken);
 
                             if (!string.IsNullOrWhiteSpace(whisper))
-                            {
-                                currentPrompt = whisper.Length > 200 ? whisper[^200..] : whisper;
                                 stringBuilder.AppendLine(whisper);
-                            }
 
                             // 15% -> 70% arası chunk bazlı ilerleme
                             record.Progress = 15 + (int)Math.Round(((i + 1) / (double)totalChunks) * 55);
@@ -76,7 +77,14 @@ namespace Scribo.Service
                     record.RawTranscript = fullTranscript;
                     await _repositoryManager.SaveAsync();
 
-                    await _fileStorageService.RemoveFileAsync(filePath);
+                    try
+                    {
+                        await _fileStorageService.RemoveFileAsync(filePath);
+                    }
+                    catch (Exception ex)
+                    {
+                        _logger.LogWarning(ex, "Orijinal ses dosyası silinemedi, işleme devam ediliyor: {FilePath}", filePath);
+                    }
                 }
 
                 record.Progress = 75;

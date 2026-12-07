@@ -6,46 +6,52 @@ namespace Scribo.Service
 {
     public class AudioProcessorService : IAudioProcessorService
     {
-        private const long MaxFileSizeBytes = 24 * 1024 * 1024;
+        private const int SegmentSeconds = 900; // 15 dakikalık parçalar (~5.4 MB @ 48k)
+
         public void CleanupTempDirectory(string? tempDirectoryPath)
         {
             if (!string.IsNullOrWhiteSpace(tempDirectoryPath) && Directory.Exists(tempDirectoryPath))
                 Directory.Delete(tempDirectoryPath, recursive: true);
         }
-        public async Task<PreparedAudioResult> PrepareAudioAsync(string originalFilePath,CancellationToken cancellationToken = default)
+
+        public async Task<PreparedAudioResult> PrepareAudioAsync(
+            string originalFilePath,
+            CancellationToken cancellationToken = default)
         {
             if (!File.Exists(originalFilePath))
                 throw new FileNotFoundException("Ses dosyası bulunamadı.", originalFilePath);
-
-            if (new FileInfo(originalFilePath).Length <= MaxFileSizeBytes)
-                return new PreparedAudioResult([originalFilePath], null);
 
             var tempDir = Path.Combine(Path.GetTempPath(), $"scribo_{Guid.NewGuid()}");
             Directory.CreateDirectory(tempDir);
 
             try
             {
-                
-                var compressedPath = Path.Combine(tempDir, "compressed.mp3");
-                await RunFfmpegAsync(
-                    ["-i", originalFilePath, "-vn", "-ac", "1", "-ar", "16000", "-b:a", "32k", "-y", compressedPath],
-                    cancellationToken);
-
-                if (new FileInfo(compressedPath).Length <= MaxFileSizeBytes)
-                    return new PreparedAudioResult([compressedPath], tempDir);
-
-                
                 var chunkPattern = Path.Combine(tempDir, "chunk_%03d.mp3");
+
+                // Tek geçişte: 16kHz mono + gürültü/ses dengeleme + 15 dk segmentasyon
                 await RunFfmpegAsync(
-                    ["-i", compressedPath, "-f", "segment", "-segment_time", "1200", "-c", "copy", "-y", chunkPattern],
+                    [
+                        "-i", originalFilePath,
+                        "-vn",
+                        "-ac", "1",
+                        "-ar", "16000",
+                        "-af", "highpass=f=120,lowpass=f=6000,dynaudnorm=f=150:g=15:m=8",
+                        "-c:a", "libmp3lame",
+                        "-b:a", "48k",
+                        "-f", "segment",
+                        "-segment_time", SegmentSeconds.ToString(),
+                        "-reset_timestamps", "1",
+                        "-y", chunkPattern
+                    ],
                     cancellationToken);
 
                 var chunks = Directory.GetFiles(tempDir, "chunk_*.mp3")
-                    .OrderBy(f => f)
+                    .Where(f => new FileInfo(f).Length > 0)
+                    .OrderBy(f => f, StringComparer.Ordinal)
                     .ToList();
 
                 if (chunks.Count == 0)
-                    throw new Exception("FFmpeg parçalama sonrası çıktı dosyası üretmedi.");
+                    throw new Exception("FFmpeg işleme sonrası çıktı dosyası üretmedi.");
 
                 return new PreparedAudioResult(chunks, tempDir);
             }
@@ -55,6 +61,7 @@ namespace Scribo.Service
                 throw;
             }
         }
+
         private static async Task RunFfmpegAsync(string[] arguments, CancellationToken cancellationToken)
         {
             var startInfo = new ProcessStartInfo
@@ -93,5 +100,3 @@ namespace Scribo.Service
         }
     }
 }
-
-

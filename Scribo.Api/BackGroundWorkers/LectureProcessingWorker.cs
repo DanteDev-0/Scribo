@@ -1,33 +1,35 @@
-﻿using Scribo.Core.Interfaces;
-
+﻿using Microsoft.Extensions.Logging;
+using Scribo.Core.Interfaces;
 
 namespace Scribo.Api.BackGroundWorkers
 {
-    public class LectureProcessingWorker(IServiceScopeFactory scopeFactory, ILectureQueue queue) : BackgroundService
+    public class LectureProcessingWorker(
+        IServiceScopeFactory scopeFactory,
+        ILectureQueue queue,
+        ILogger<LectureProcessingWorker> logger) : BackgroundService
     {
-        private readonly ILectureQueue _queue = queue;
-        private readonly IServiceScopeFactory _scopeFactory = scopeFactory;
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
-            try
+            while (!stoppingToken.IsCancellationRequested)
             {
-                
-                while (!stoppingToken.IsCancellationRequested)
+                try
                 {
-                    var nextQueueMember = await _queue.DequeueAsync(stoppingToken);
+                    var nextQueueMember = await queue.DequeueAsync(stoppingToken);
 
-                    using var scope = _scopeFactory.CreateScope();
+                    using var scope = scopeFactory.CreateScope();
                     var lectureProcessor = scope.ServiceProvider.GetRequiredService<ILectureProcessingService>();
 
-                    await lectureProcessor.ProcessLectureAsync(nextQueueMember,stoppingToken);
-
+                    await lectureProcessor.ProcessLectureAsync(nextQueueMember, stoppingToken);
+                }
+                catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
+                {
+                    break;
+                }
+                catch (Exception ex)
+                {
+                    logger.LogError(ex, "Ders işlenirken beklenmeyen hata oluştu; worker çalışmaya devam ediyor.");
                 }
             }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
-            {
-                
-            }
-
         }
     }
- } 
+}

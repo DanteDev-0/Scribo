@@ -1,6 +1,7 @@
 ﻿using OpenAI;
 using OpenAI.Audio;
 using Scribo.Core.Interfaces;
+using Scribo.Service.Utils;
 
 namespace Scribo.Service
 {
@@ -8,14 +9,17 @@ namespace Scribo.Service
     {
         private readonly AudioClient _audioClient = openAIClient.GetAudioClient("whisper-1");
 
-        public async Task<string> TranscribeAudioAsync(string audioFilePath, string? prompt = null, CancellationToken cancellationToken = default)
+        public async Task<string> TranscribeAudioAsync(
+            string audioFilePath,
+            string? prompt = null,
+            CancellationToken cancellationToken = default)
         {
             var options = new AudioTranscriptionOptions
             {
                 Language = "tr",
                 Temperature = 0f
-                
             };
+
             if (!string.IsNullOrWhiteSpace(prompt))
             {
                 options.Prompt = prompt;
@@ -29,7 +33,8 @@ namespace Scribo.Service
                 options,
                 cancellationToken);
 
-            return result.Value.Text?.Trim() ?? string.Empty;
+            var rawText = result.Value.Text?.Trim() ?? string.Empty;
+            return TranscriptCleaner.Clean(rawText);
         }
     }
 }
