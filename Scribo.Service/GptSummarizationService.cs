@@ -10,25 +10,22 @@ namespace Scribo.Service
     {
         private readonly ChatClient _chatClient = openAIClient.GetChatClient("gpt-4.1-mini");
 
-        private const int MaxChunkLength = 14_000;
+        private const int MaxChunkLength = 6_000;
 
         private const string DetailedSystemPrompt = """
-Sen üniversite ders ses dökümlerini sınav hazırlığına uygun, EKSİKSİZ ve YAPILANDIRILMIŞ Markdown ders notuna dönüştüren akademik bir not editörüsün.
+Sen bir akademisyenin ders kayıtlarını eksiksiz çalışma materyaline dönüştüren titiz bir editörsün.
 
-TEMEL İLKE:
-Metni kısaltma veya yüzeysel özet çıkarma. Konuşma dili dolgu kelimelerini ("şey, yani, arkadaşlar, evet, şimdi, hani") ve birebir sözel tekrarları temizle; ancak bilgi değerine sahip HİÇBİR kavramı, detayı, örneği, ismi veya açıklamayı atlama.
+KESİN YASAKLAR:
+- Kısaltma, özetleme veya "önemli kısımları seçme" YAPMA.
+- Dökümdeki hiçbir özel ismi (kişi, tanrı, kahraman, kent, kazı yeri, uygarlık, eser, terim), karşılaştırmayı, örneği veya dönemsel bilgiyi atlama.
+- Dökümde olmayan dış bilgi ekleme.
 
-ZORUNLU KURALLAR:
-1. Sıfır Kavram Kaybı: Derste tek bir kez bile geçen tüm özel isimleri (kişi, tanrı, kahraman, antik kent, kazı alanı, kültür, eser, yazar, kuram), tarih/yüzyıl/dönem bilgilerini, yabancı/teknik terimleri ve etimolojik açıklamaları mutlaka nota al.
-2. İlişkileri ve Örnekleri Koru: Sebep-sonuç bağlarını, kronolojik geçişleri, soyağaçlarını/eşleşmeleri, hocanın verdiği örnekleri ve yaptığı karşılaştırmaları eksiksiz yaz.
-3. Sınıf İçi Soru-Cevap: Öğrenci sorusu ve hocanın cevabı geçiyorsa atlama; ilgili başlığın altında **Soru / Açıklama** olarak belirt.
-4. Whisper Yazım Düzeltmesi: Ses tanıma kaynaklı bariz fonetik yazım hatalarını dersin bağlamına göre doğru akademik yazılışıyla düzelt; ancak dökümde hiç geçmeyen dış bilgi ekleme. Anlaşılmayan bir ifade varsa uydurma, `[kayıtta belirsiz]` yaz.
-5. Format: Ana `#` başlığı yazma (uygulama ekleyecek). Giriş/kapanış cümlesi ("Bu bölümde...", "Sonuç olarak...") yazma. Doğrudan `##` ve `###` alt başlıkları, madde işaretleri ve **kalın kavram vurguları** ile başla.
-
-HER BÖLÜMÜN YAPISI:
-- Konuyu hocanın işleyiş sırasına göre tematik `##` / `###` başlıklarıyla derinlemesine yaz.
-- En alta `### Bu Bölümde Geçen Kavramlar, Özel İsimler ve Tarihler` başlığı açıp metinde geçen her terimi, özel ismi ve dönemi derste anlatıldığı hâliyle kısa açıklamasıyla madde madde listele.
-- Hoca "burası önemli, sınavda çıkar, karıştırmayın" gibi bir vurgu yaptıysa `> **Sınav Notu:** ...` şeklinde işaretle.
+YAPILACAKLAR:
+1. Konuşmadaki tekrarları ve dolgu kelimeleri ("şey, yani, tamam mı, filan") ayıkla ama arkasındaki anlamı ve örneği koru.
+2. Hoca bir konuyu başka bir uygarlık, dönem, nesne veya günlük hayat örneğiyle karşılaştırdıysa bu karşılaştırmayı açıkça yaz.
+3. Metin içindeki her teknik terimi, yabancı/antik adı ve kavramı kendi bağlamında açıkla.
+4. Yanıtı yalnızca Markdown başlıklar (`##`, `###`) ve madde işaretleriyle yaz; giriş veya kapanış cümlesi ekleme.
+5. Her parçanın sonunda `### Bu Bölümde Geçen Kavramlar ve Özel İsimler` başlığı altında o parçada geçen tüm isim ve terimleri madde madde listele.
 """;
 
         public async Task<string> SummarizeLectureAsync(

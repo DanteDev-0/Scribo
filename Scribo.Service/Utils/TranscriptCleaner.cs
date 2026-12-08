@@ -59,8 +59,7 @@ namespace Scribo.Service.Utils
 
                     if (repeats >= minRepeats)
                     {
-                        // 1 kelimelik uzun halüsinasyon döngülerini ("sanayi" x150) tamamen at,
-                        // çok kelimelik ifadeleri 1 kez bırak
+                        
                         if (len > 1 || repeats < 5)
                         {
                             for (int k = 0; k < len; k++)
