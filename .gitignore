@@ -368,3 +368,4 @@ Uploads/
 *.wav
 *.mp3
 *.m4a
+appsettings.Production.json
